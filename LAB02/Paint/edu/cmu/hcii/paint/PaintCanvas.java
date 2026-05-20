@@ -11,6 +11,9 @@ public class PaintCanvas extends JPanel {
 
     private PaintObject temporaryObject;
     private PaintObject hoveringObject;
+
+    private int canvasWidth;
+    private int canvasHeight;
     
     public PaintCanvas(int initialWidth, int initialHeight) {
         
@@ -31,8 +34,7 @@ public class PaintCanvas extends JPanel {
         
         Rectangle clipBounds = g.getClipBounds();
         g.setColor(Color.white);
-        g.fillRect((int)clipBounds.getX(), (int)clipBounds.getX(), 
-                    (int)clipBounds.getWidth(), (int)clipBounds.getHeight());
+        g.fillRect(0, 0, getWidth(), getHeight());
         
         Iterator paintObjectIterator = paintObjects.iterator();
         while(paintObjectIterator.hasNext())
@@ -60,6 +62,9 @@ public class PaintCanvas extends JPanel {
     public void setTemporaryObject(PaintObject temporaryObject) {
         
         this.temporaryObject = temporaryObject;
+        if (temporaryObject != null) {
+            updateCanvasDimensions(temporaryObject.getBoundingBox());
+        }
         repaint();
         
     }
@@ -75,6 +80,7 @@ public class PaintCanvas extends JPanel {
         
         history.addElement(new Vector(paintObjects));
         paintObjects.addElement(newObject);
+        updateCanvasDimensions(newObject.getBoundingBox());
         repaint();
         
     }
@@ -92,6 +98,26 @@ public class PaintCanvas extends JPanel {
         paintObjects = (Vector)history.lastElement();
         history.removeElement(history.lastElement());
         
+    }
+
+    private void updateCanvasDimensions(Rectangle bounds) {
+        int farX = (int) (bounds.getX() + bounds.getWidth());
+        int farY = (int) (bounds.getY() + bounds.getHeight());
+
+        boolean sizeChanged = false;
+        if (farX > canvasWidth) {
+            canvasWidth = farX + 50; // Added padding to feel smoother
+            sizeChanged = true;
+        }
+        if (farY > canvasHeight) {
+            canvasHeight = farY + 50; // Added padding to feel smoother
+            sizeChanged = true;
+        }
+
+        if (sizeChanged) {
+            setPreferredSize(new Dimension(canvasWidth, canvasHeight));
+            revalidate(); // Instructs JScrollPane to update its scrollbars
+        }
     }
 
 

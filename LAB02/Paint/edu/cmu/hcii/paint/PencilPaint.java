@@ -5,6 +5,7 @@ import java.awt.*;
 public class PencilPaint extends PaintObject {
 
     Point[] points;
+    private Rectangle cachedBoundingBox;
     
     public PencilPaint() {
      
@@ -18,27 +19,29 @@ public class PencilPaint extends PaintObject {
     public void define(Point[] points) {
         
         this.points = points;
-        
+        if (points == null || points.length == 0) {
+            cachedBoundingBox = new Rectangle(0, 0, 0, 0);
+            return;
+        }
+
+        int minX = 100000, minY = 100000;
+        int maxX = 0, maxY = 0;
+
+        for(int pointIndex = points.length - 1; pointIndex >= 0; pointIndex--) {
+            int x = (int)points[pointIndex].getX();
+            int y = (int)points[pointIndex].getY();
+            if(x - thickness / 2 < minX) minX = x - thickness / 2;
+            if(x + thickness / 2 > maxX) maxX = x + thickness / 2;
+            if(y - thickness / 2 < minY) minY = y - thickness / 2;
+            if(y + thickness / 2 > maxY) maxY = y + thickness / 2;
+        }
+
+        cachedBoundingBox = new Rectangle(minX, minY, maxX - minX, maxY - minY);
     }
     
     public Rectangle getBoundingBox() {
-        
-		int minX = 100000, minY = 100000;
-		int maxX = 0, maxY = 0;
-		
-		for(int pointIndex = points.length - 1; pointIndex >= 0; pointIndex--) {
-            
-            int x = (int)points[pointIndex].getX();
-            int y = (int)points[pointIndex].getY();
-			if(x - thickness / 2 < minX) minX = x - thickness / 2;
-			else if(x + thickness / 2 > maxX) maxX = x + thickness / 2;
-			if(y - thickness / 2 < minY) minY = y - thickness / 2;
-			else if(y + thickness / 2 > maxY) maxY = y + thickness / 2;
-            
-		}
-        
-		return new Rectangle(minX, minY, maxX - minX, maxY - minY);
-        
+
+        return cachedBoundingBox != null ? cachedBoundingBox : new Rectangle(0, 0, 0, 0);
     }
     
     public void paint(Graphics2D g) {
